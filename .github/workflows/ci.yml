@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  build-and-test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-14]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure CMake
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Run GoogleTest suite
+        run: ctest --test-dir build --output-on-failure
+      - name: Smoke render CPU reference frame
+        run: ./build/metal_pbr --backend cpu --scene showcase --width 320 --height 180 --out /tmp/ci_smoke.png
